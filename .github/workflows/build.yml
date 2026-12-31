@@ -106,6 +106,7 @@ jobs:
             (xcrun simctl launch --console-pty --terminate-running-process "$UDID" $A -demo $d,8 > shots/log$d.txt 2>&1 &)
             sleep 45; xcrun simctl io "$UDID" screenshot shots/play$d-a.png; sleep 25; xcrun simctl io "$UDID" screenshot shots/play$d-b.png
           done
+          xcrun simctl launch --terminate-running-process "$UDID" $A -demo map; sleep 25; xcrun simctl io "$UDID" screenshot shots/venue.png
           sed -i '' '/CJLOG/!d' shots/log*.txt; cat shots/log*.txt
       - name: Publish screenshots branch
         run: |
