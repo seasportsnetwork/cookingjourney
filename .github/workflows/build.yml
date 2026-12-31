@@ -105,7 +105,11 @@ jobs:
           xcrun simctl launch --terminate-running-process "$UDID" $A -demo 0,8; sleep 30; xcrun simctl io "$UDID" screenshot shots/play1.png
           xcrun simctl launch --terminate-running-process "$UDID" $A -demo 5,8; sleep 30; xcrun simctl io "$UDID" screenshot shots/play6.png
           xcrun simctl spawn "$UDID" defaults read $A save | head -c 300 > shots/save.txt || true
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shots
-          path: shots
+      - name: Publish screenshots branch
+        run: |
+          cd shots
+          git init -q -b screenshots
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "Screenshots for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" screenshots
