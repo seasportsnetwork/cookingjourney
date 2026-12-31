@@ -1,0 +1,29 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1; classes = {}; objectVersion = 56;
+	objects = {
+		C100000000000000000000A1 /* App */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingJourneyApp.swift; sourceTree = "<group>"; };
+		C100000000000000000000A2 /* Assets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C100000000000000000000A3 /* www */ = {isa = PBXFileReference; lastKnownFileType = folder; path = www; sourceTree = "<group>"; };
+		C100000000000000000000A4 /* Info */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C100000000000000000000A5 /* CookingJourney.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CookingJourney.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C100000000000000000000B1 = {isa = PBXBuildFile; fileRef = C100000000000000000000A1; };
+		C100000000000000000000B2 = {isa = PBXBuildFile; fileRef = C100000000000000000000A2; };
+		C100000000000000000000B3 = {isa = PBXBuildFile; fileRef = C100000000000000000000A3; };
+		C100000000000000000000C1 = {isa = PBXGroup; children = (C100000000000000000000C2, C100000000000000000000C3); sourceTree = "<group>"; };
+		C100000000000000000000C2 = {isa = PBXGroup; children = (C100000000000000000000A1, C100000000000000000000A2, C100000000000000000000A3, C100000000000000000000A4); path = CookingJourney; sourceTree = "<group>"; };
+		C100000000000000000000C3 = {isa = PBXGroup; children = (C100000000000000000000A5); name = Products; sourceTree = "<group>"; };
+		C100000000000000000000D1 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C100000000000000000000B1); runOnlyForDeploymentPostprocessing = 0; };
+		C100000000000000000000D2 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (C100000000000000000000B2, C100000000000000000000B3); runOnlyForDeploymentPostprocessing = 0; };
+		C100000000000000000000D3 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		C100000000000000000000E1 = {isa = PBXNativeTarget; buildConfigurationList = C100000000000000000000F2; buildPhases = (C100000000000000000000D1, C100000000000000000000D3, C100000000000000000000D2); buildRules = (); dependencies = (); name = CookingJourney; productName = CookingJourney; productReference = C100000000000000000000A5; productType = "com.apple.product-type.application"; };
+		C100000000000000000000E2 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1600; }; buildConfigurationList = C100000000000000000000F1; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = C100000000000000000000C1; productRefGroup = C100000000000000000000C3; projectDirPath = ""; projectRoot = ""; targets = (C100000000000000000000E1); };
+		C100000000000000000000F1 = {isa = XCConfigurationList; buildConfigurations = (C100000000000000000000F3, C100000000000000000000F4); defaultConfigurationName = Release; };
+		C100000000000000000000F2 = {isa = XCConfigurationList; buildConfigurations = (C100000000000000000000F5, C100000000000000000000F6); defaultConfigurationName = Release; };
+		C100000000000000000000F3 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.4; SWIFT_VERSION = 5.0; ONLY_ACTIVE_ARCH = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; };
+		C100000000000000000000F4 = {isa = XCBuildConfiguration; name = Release; buildSettings = {CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.4; SWIFT_VERSION = 5.0; SWIFT_COMPILATION_MODE = wholemodule; }; };
+		C100000000000000000000F5 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0.0; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = CookingJourney/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.derek.cookingjourney; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; }; };
+		C100000000000000000000F6 = {isa = XCBuildConfiguration; name = Release; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0.0; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = CookingJourney/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.derek.cookingjourney; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; }; };
+	};
+	rootObject = C100000000000000000000E2;
+}

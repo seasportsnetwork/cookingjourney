@@ -1,0 +1,111 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Set version
+        run: echo "VERSION=1.0.${{ github.run_number }}" >> "$GITHUB_ENV"
+
+      - name: Build unsigned IPA
+        run: |
+          set -o pipefail
+          ./build_ipa.sh 2>&1 | tee build.log || {
+            grep -E "(error|fatal error):" build.log | sort -u | head -40 | while IFS= read -r line; do
+              if [[ "$line" =~ ^(/[^:]+):([0-9]+):([0-9]+):\ (fatal\ )?error:\ (.*)$ ]]; then
+                f="${BASH_REMATCH[1]#$GITHUB_WORKSPACE/}"
+                echo "::error file=$f,line=${BASH_REMATCH[2]},col=${BASH_REMATCH[3]}::${BASH_REMATCH[5]}"
+              else
+                echo "::error::${line:0:900}"
+              fi
+            done
+            exit 1
+          }
+
+      - name: Make SideStore / AltStore source
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime
+          repo = os.environ["GITHUB_REPOSITORY"]
+          ver = os.environ["VERSION"]
+          base = f"https://github.com/{repo}/releases/download/v{ver}"
+          src = {
+            "name": "Cooking Journey",
+            "identifier": f"io.github.{repo.split('/')[0]}.cookingjourney.source",
+            "apps": [{
+              "name": "Cooking Journey",
+              "bundleIdentifier": "com.derek.cookingjourney",
+              "developerName": repo.split('/')[0],
+              "subtitle": "From food cart to sky-high hotel",
+              "localizedDescription": "Start with a burger cart and cook your way up to a five-star hotel. No ads, plays offline.",
+              "iconURL": f"https://raw.githubusercontent.com/{repo}/main/CookingJourney/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+              "tintColor": "FF6A2B",
+              "category": "games",
+              "versions": [{
+                "version": ver,
+                "buildVersion": os.environ["GITHUB_RUN_NUMBER"],
+                "date": datetime.date.today().isoformat(),
+                "downloadURL": f"{base}/CookingJourney.ipa",
+                "size": os.path.getsize("CookingJourney.ipa"),
+                "minOSVersion": "16.4"
+              }]
+            }],
+            "news": []
+          }
+          json.dump(src, open("source.json", "w"), indent=2)
+          PY
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: Cooking Journey ${{ env.VERSION }}
+          make_latest: true
+          files: |
+            CookingJourney.ipa
+            source.json
+
+  # Runs the game in an iPhone simulator. Only when a commit message contains [simtest], to save macOS minutes.
+  simtest:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[simtest]')
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build for simulator
+        run: xcodebuild -quiet -project CookingJourney.xcodeproj -target CookingJourney -configuration Debug -sdk iphonesimulator -arch arm64 SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
+      - name: Run and capture
+        run: |
+          set -x
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']]
+          print(c[-1]['udid'])")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Debug-iphonesimulator/CookingJourney.app
+          mkdir -p shots; A=com.derek.cookingjourney
+          xcrun simctl launch "$UDID" $A; sleep 25; xcrun simctl io "$UDID" screenshot shots/title.png
+          xcrun simctl launch --terminate-running-process "$UDID" $A -demo 0,8; sleep 30; xcrun simctl io "$UDID" screenshot shots/play1.png
+          xcrun simctl launch --terminate-running-process "$UDID" $A -demo 5,8; sleep 30; xcrun simctl io "$UDID" screenshot shots/play6.png
+          xcrun simctl spawn "$UDID" defaults read $A save | head -c 300 > shots/save.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
