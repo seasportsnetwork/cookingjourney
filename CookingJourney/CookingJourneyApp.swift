@@ -70,6 +70,8 @@ final class Bridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         switch type {
         case "save":
             if let json = body["j"] as? String { UserDefaults.standard.set(json, forKey: saveKey) }
+        case "log":
+            print("CJLOG", body["s"] as? String ?? "")
         case "haptic":
             switch body["k"] as? String {
             case "light": UIImpactFeedbackGenerator(style: .light).impactOccurred()

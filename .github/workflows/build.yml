@@ -102,9 +102,11 @@ jobs:
           xcrun simctl install "$UDID" build/Debug-iphonesimulator/CookingJourney.app
           mkdir -p shots; A=com.derek.cookingjourney
           xcrun simctl launch "$UDID" $A; sleep 25; xcrun simctl io "$UDID" screenshot shots/title.png
-          xcrun simctl launch --terminate-running-process "$UDID" $A -demo 0,8; sleep 30; xcrun simctl io "$UDID" screenshot shots/play1.png
-          xcrun simctl launch --terminate-running-process "$UDID" $A -demo 5,8; sleep 30; xcrun simctl io "$UDID" screenshot shots/play6.png
-          xcrun simctl spawn "$UDID" defaults read $A save | head -c 300 > shots/save.txt || true
+          for d in 0 5; do
+            (xcrun simctl launch --console-pty --terminate-running-process "$UDID" $A -demo $d,8 > shots/log$d.txt 2>&1 &)
+            sleep 45; xcrun simctl io "$UDID" screenshot shots/play$d-a.png; sleep 25; xcrun simctl io "$UDID" screenshot shots/play$d-b.png
+          done
+          sed -i '' '/CJLOG/!d' shots/log*.txt; cat shots/log*.txt
       - name: Publish screenshots branch
         run: |
           cd shots

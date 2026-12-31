@@ -6,6 +6,7 @@ const SVG={x:'<svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="#f
 const cut=n=>{ const b=BOX[n], k='cut'+n; if(cache[k]) return cache[k]; const c=canvas(b[2],b[3]); c.getContext('2d').drawImage(IMG[n],b[0],b[1],b[2],b[3],0,0,b[2],b[3]); return cache[k]=c.toDataURL() };
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const icon=n=>`<img src="${cut(n)}" alt="">`;
+addEventListener('error',e=>native({t:'log',s:'ERROR '+e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno})); addEventListener('unhandledrejection',e=>native({t:'log',s:'REJECT '+(e.reason&&e.reason.stack||e.reason)}));
 let mode='title', last=0, scale=1;
 const UI={
   H:{}, on(el,k,f){ el.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=e=>{ e.stopPropagation(); Snd.init(); f(b.dataset[k],b) }) },
@@ -61,7 +62,8 @@ let down=false;
 cv.addEventListener('pointerdown',e=>{ Snd.init(); down=true; if(G) G.press(...pt(e)) }); cv.addEventListener('pointermove',e=>{ if(down&&G&&G.move) (e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(q=>G.move(...pt(q))) }); ['pointerup','pointercancel'].forEach(k=>addEventListener(k,()=>{ down=false; if(G&&G.trail) G.trail=[] }));
 document.addEventListener('touchmove',e=>{ if(!e.target.closest('.ups')) e.preventDefault() },{passive:false}); document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ UI.pause(); save() } else if(Snd.ac) Snd.ac.resume() }); addEventListener('resize',resize);
-function frame(t){ const dt=Math.min(.05,(t-last)/1000||0); last=t; if(G&&mode==='play'){ G.update(dt); if(G){ g.setTransform(cv.width/W,0,0,cv.height/H,0,0); g.imageSmoothingQuality='high'; G.draw() } } requestAnimationFrame(frame) }
+let frames=0;
+function frame(t){ requestAnimationFrame(frame); frames++; const dt=Math.min(.05,(t-last)/1000||0); last=t; if(G&&mode==='play'){ G.update(dt); if(G){ g.setTransform(cv.width/W,0,0,cv.height/H,0,0); g.imageSmoothingQuality='high'; G.draw() } } }
 (async()=>{ load(); resize(); await loadImages(['map','chef_happy','b1']); UI.title(false); document.fonts.load('800 20px "Baloo 2"'); document.fonts.load('600 20px "Baloo 2"'); document.fonts.load('20px "Lilita One"'); const cur=Math.max(0,S.open.lastIndexOf(1)), foods=[...new Set(VENUES.flatMap(foodOf))].filter(n=>!/^(bg|counter)/.test(n)); const B=ui.querySelector('.load i');
   await loadImages([...COMMON,...PEOPLE,...foods,'bg'+(cur+1),'counter'+(cur+1)],p=>B.style.width=p*100+'%'); UI.title(true); native({t:'ready'}); requestAnimationFrame(frame); window.READY=1;
-  const q=new URLSearchParams(location.search), dev=window.__DEMO||q.get('demo'); if(dev){ const [vi,li]=dev.split(',').map(Number); S.open=[1,1,1,1,1,1]; await UI.play(vi,li); modal.innerHTML=''; G.paused=false; window.BOT=1; let n=0; setInterval(()=>{ if(G&&G.suggest&&!G.over){ const k=G.suggest(1); if(k) G.act(k) } },420) } })();
+  const q=new URLSearchParams(location.search), dev=window.__DEMO||q.get('demo'); if(dev){ const [vi,li]=dev.split(',').map(Number); S.open=[1,1,1,1,1,1]; await UI.play(vi,li); modal.innerHTML=''; G.paused=false; window.BOT=1; const t0=performance.now(); setInterval(()=>native({t:'log',s:`wall ${((performance.now()-t0)/1000).toFixed(1)}s frames ${frames} game ${G.t.toFixed(1)}s coins ${G.earned} canvas ${cv.width}x${cv.height} hidden ${document.hidden}`}),3000); let n=0; setInterval(()=>{ if(G&&G.suggest&&!G.over){ const k=G.suggest(1); if(k) G.act(k) } },420) } })();
