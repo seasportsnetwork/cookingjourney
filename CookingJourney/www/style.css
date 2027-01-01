@@ -68,6 +68,8 @@ button{font:inherit;color:#fff;border:0;background:none;padding:0}
 @media (prefers-reduced-motion:reduce){.conf,.node.now img.b,.title .btn{animation:none}.conf{display:none}}
 #stage:has(#modal>*) .rb{display:none}
 
+.beltb{position:absolute;left:50%;top:1.1rem;transform:translateX(-22%);z-index:4;display:flex;align-items:center;gap:1rem;background:linear-gradient(#ff7a62,#d8323c);border:.4rem solid #fff;border-radius:3rem;padding:.3rem 2.2rem .3rem 1rem;font-size:2.7rem;line-height:1;text-align:left;box-shadow:0 .6rem 0 #8f1f2a,0 1rem 1.6rem #0005}.beltb:active{transform:translateX(-22%) translateY(.4rem)}.beltb img{height:5.2rem}.beltb small{display:block;font-size:1.7rem;font-weight:600;margin-top:.3rem}
+#stage:has(#modal>*) .beltb{visibility:hidden}
 /* ---- portrait: stage is 720 x 1560 ---- */
 #stage.p{width:72rem;height:156rem}
 .p .bar{top:11.2rem;left:2.4rem;right:2.4rem;gap:.9rem}.p .pill{font-size:2.5rem;padding:0 1.5rem 0 .6rem}
@@ -82,3 +84,4 @@ button{font:inherit;color:#fff;border:0;background:none;padding:0}
 .p .days{flex-wrap:wrap;justify-content:center}.p .days div{width:13.6rem}.p .toast{top:19rem;font-size:2.4rem;padding:.6rem 2rem}
 @keyframes cf{to{transform:translate(var(--x),165rem) rotate(900deg)}}
 .p .title .btn{left:66%}
+.p .beltb,.p .beltb:active{left:auto;right:2.6rem;top:auto;bottom:6.5rem;transform:none;font-size:3.1rem;padding:.8rem 2.6rem .8rem 1.2rem}.p .beltb img{height:7rem}.p .beltb small{font-size:2rem}

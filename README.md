@@ -13,6 +13,10 @@ A time-management cooking game. Start with a burger cart on Main Street and cook
 
 Plays in portrait or landscape; turn the phone to switch.
 
+**Belt Rush** (on the town map) is an endless conveyor puzzle: send food round the belt and clear every order before it jams.
+
+26 different guests, plus VIPs and a food critic.
+
 Each kitchen has 10 levels, 8 upgrades and a Slice Rush bonus round after levels 5 and 10. No ads, no purchases, plays offline.
 
 ## Install
@@ -23,10 +27,10 @@ On a Mac: open `CookingJourney.xcodeproj` and run, or use `./build_ipa.sh`.
 ## Where things are
 - `CookingJourney/www/` – the game (plain JavaScript + canvas; will also run in an Android wrapper)
   - `js/data.js` – food, recipes, levels, prices and upgrades. Tune the game here.
-  - `js/kitchen.js` – cooking gameplay. `js/slice.js` – bonus round. `js/ui.js` – menus. `js/core.js` – saves and sound.
+  - `js/kitchen.js` – cooking gameplay. `js/slice.js` – bonus round. `js/belt.js` – Belt Rush. `js/ui.js` – menus. `js/core.js` – saves and sound.
 - `CookingJourney/CookingJourneyApp.swift` – iOS shell: saves, haptics, audio.
 - `art/` – Blender Python scripts that render all artwork. `pip install bpy pillow`, then
-  `python food.py OUT/food2; python props.py OUT/props; python people.py OUT/people; python scenes.py OUT/final; python pack.py OUT ../CookingJourney/www`
+  `python food.py OUT/food2; python props.py OUT/props; python people.py OUT/people; python items.py OUT/items; python scenes.py OUT/final; python pack.py OUT ../CookingJourney/www`
 
 Open `CookingJourney/www/index.html` through a local web server to play in a browser. `?demo=2,8` auto-plays kitchen 3, level 9.
 

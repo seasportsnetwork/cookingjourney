@@ -47,7 +47,7 @@ const BOOST = [
   {id:'bolt',n:'Flash cook',d:'Finishes everything on the heat',coins:180},
   {id:'x2',n:'Double coins',d:'Double pay for 20 seconds',coins:220}
 ];
-const LEVELS = 10;
+const LEVELS = 10, GUESTS = 26;
 // n guests, gap seconds between arrivals, slots at counter, rule
 const LV = [
   {n:6,gap:8,slots:2},{n:8,gap:7,slots:3},{n:10,gap:6.4,slots:3},{n:12,gap:6,slots:4,rule:'burn',lim:3},{n:16,gap:4,slots:4,rush:1},
@@ -63,9 +63,9 @@ const itemPrice = (v,it) => it.k==='dish' ? 3*v.m+it.parts.reduce((s,p)=>s+price
 function makeLevel(vi, li){
   const v=VENUES[vi], L=LV[li], r=rng(1000*(vi+1)+li*17+5);
   const rec=v.rec.filter(x=>x.lv<=li), fresh=rec.filter(x=>x.lv===li), hasD=li>=1, hasS=li>=2, guests=[];
-  let last=-1, t=.6;
+  let last=-1, t=.6, recent=[];
   for(let i=0;i<L.n;i++){
-    let who; do who=1+Math.floor(r()*10); while(who===last); last=who;
+    let who; do who=1+Math.floor(r()*GUESTS); while(who===last||recent.includes(who)); last=who; recent=[who,...recent].slice(0,5);
     let kind='c'+who; if(li>=5&&i>2&&r()<.12) kind='vip'; if(L.rule==='critic'&&i===Math.floor(L.n*.6)) kind='critic';
     const pick=()=>({k:'dish',parts:(fresh.length&&r()<.35?fresh[Math.floor(r()*fresh.length)]:rec[Math.floor(r()*rec.length)]).parts});
     const items=[], x=r(); if(i<2||x<.86||(!hasD&&!hasS)) items.push(pick());

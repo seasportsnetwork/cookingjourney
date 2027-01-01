@@ -320,4 +320,4 @@ if __name__ == '__main__':
         reset(320, 320, 36); studio()
         tall = n in ('lemonade', 'limeade', 'icedtea', 'punch', 'juice', 'cupcake', 'fries', 'tea', 'cupcake_raw')
         cam(48 if not tall else 34, 2.6 if not tall else 2.1, (0, 0, 0 if not tall else .62))
-        F[n](); render(p)
+        F[n](); render(p, (2.2, .9, .5))

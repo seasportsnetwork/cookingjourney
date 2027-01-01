@@ -75,6 +75,7 @@ def mat(color, rough=.4, coat=0., metal=0., sss=0., trans=0., emit=0., alpha=1.,
         n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = bscale
         b = nt.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value = bump; b.inputs['Distance'].default_value = .06
         nt.links.new(tc.outputs['Object'], n.inputs['Vector']); nt.links.new(n.outputs[0], b.inputs['Height']); nt.links.new(b.outputs[0], i['Normal'])
+    if alpha < 1: m['see'] = 1
     _m[key] = m
     return m
 
@@ -163,8 +164,43 @@ def text(t, size, m, loc, rot=(90, 0, 0), ext=.03, font=None):
     c.materials.append(m if not isinstance(m, str) else mat(m))
     o = bpy.data.objects.new('tx', c); S.collection.objects.link(o); o.location = loc; o.rotation_euler = tuple(R(a) for a in rot); return o
 
-def render(path):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    S.render.filepath = path; S.render.image_settings.file_format = 'PNG'
-    S.render.image_settings.color_mode = 'RGBA' if S.render.film_transparent else 'RGB'
+LINE = (62, 28, 26)
+def _ids():
+    """Repaint every material a flat unique colour, so colour borders become ink lines."""
+    seen = {}
+    for o in list(bpy.context.scene.objects):
+        d = getattr(o, 'data', None)
+        if not hasattr(d, 'materials') or not len(d.materials): continue
+        m = d.materials[0]
+        if o.get('noline') or 'see' in m: o.hide_render = True; continue
+        k = m.name + str(o.get('lid', ''))
+        if k not in seen:
+            n = len(seen)+1; c = ((n*97 % 251)/255, (n*57 % 241)/255, (n*151 % 239)/255, 1)
+            e = bpy.data.materials.new('id'); e.use_nodes = True; nt = e.node_tree; nt.nodes.clear()
+            em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = c; out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs[0]); seen[k] = e
+        d.materials[0] = seen[k]
+
+def render(path, line=None):
+    """line = (outer px, inner px, inner strength) adds illustrated ink outlines."""
+    s = bpy.context.scene; os.makedirs(os.path.dirname(path), exist_ok=True)
+    s.render.filepath = path; s.render.image_settings.file_format = 'PNG'
+    s.render.image_settings.color_mode = 'RGBA' if s.render.film_transparent else 'RGB'
     bpy.ops.render.render(write_still=True)
+    if not line: return
+    import numpy as np
+    from PIL import Image, ImageFilter
+    idp = path[:-4]+'_id.png'; tr = s.render.film_transparent; w, h = s.render.resolution_x, s.render.resolution_y
+    _ids(); s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; s.render.resolution_x, s.render.resolution_y = w*2, h*2
+    s.cycles.samples = 1; s.cycles.use_denoising = False; s.cycles.use_adaptive_sampling = False; s.cycles.filter_width = .01; s.render.filepath = idp; bpy.ops.render.render(write_still=True)
+    a = np.asarray(Image.open(idp).convert('RGBA')).astype(int); os.remove(idp); a = a*(a[..., 3:] > 127)
+    dx = np.zeros(a.shape[:2], bool); dx[:, 1:] |= np.abs(a[:, 1:]-a[:, :-1]).sum(-1) > 30; dx[1:] |= np.abs(a[1:]-a[:-1]).sum(-1) > 30
+    def grow(m, px): 
+        i = Image.fromarray((m*255).astype('uint8')); r = max(1, int(round(px*2)))
+        for _ in range(r//2): i = i.filter(ImageFilter.MaxFilter(3))
+        return np.asarray(i.resize((w, h), Image.LANCZOS)).astype(float)/255
+    im = np.asarray(Image.open(path).convert('RGBA')).astype(float); ink = np.array(LINE, float)
+    e = (grow(dx, line[1])*line[2])[..., None]; im[..., :3] = im[..., :3]*(1-e)+ink*e
+    if tr and line[0]:
+        big = np.asarray(Image.open(path).convert('RGBA').getchannel('A').resize((w*2, h*2), Image.LANCZOS)) > 120
+        o = grow(big, line[0]); A = im[..., 3]/255; T = np.maximum(o, A); rgb = (im[..., :3]*A[..., None]+ink*(T-A)[..., None])/np.maximum(T, 1e-4)[..., None]; im[..., :3] = rgb; im[..., 3] = T*255
+    Image.fromarray(im.clip(0, 255).astype('uint8')).convert('RGBA' if tr else 'RGB').save(path)

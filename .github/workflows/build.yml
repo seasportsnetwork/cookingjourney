@@ -102,7 +102,7 @@ jobs:
           xcrun simctl install "$UDID" build/Debug-iphonesimulator/CookingJourney.app
           mkdir -p shots; A=com.derek.cookingjourney
           xcrun simctl launch "$UDID" $A; sleep 25; xcrun simctl io "$UDID" screenshot shots/title.png
-          for d in 0 5; do
+          for d in belt9 5; do
             (xcrun simctl launch --console-pty --terminate-running-process "$UDID" $A -demo $d,8 > shots/log$d.txt 2>&1 &)
             sleep 45; xcrun simctl io "$UDID" screenshot shots/play$d-a.png; sleep 25; xcrun simctl io "$UDID" screenshot shots/play$d-b.png
           done

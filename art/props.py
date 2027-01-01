@@ -99,4 +99,4 @@ if __name__ == '__main__':
         elif n in ('trash',): cam(40, 2.6, (0, 0, .75))
         elif n in ('coin', 'gem', 'star', 'star_off', 'bolt', 'x2', 'heart'): cam(18, 2.3, (0, 0, .5))
         else: cam(48, 3.0, (0, 0, 0))
-        P[n](); render(p)
+        P[n](); render(p, (2.2, .9, .4))
