@@ -6,21 +6,25 @@ const BELT_SETS=[
   {n:'Sweet shop',bg:5,items:['donut','strawb','icecream','cakeslice','macaron','croissant','cookie','cupcake'],table:['#ffe3ec','#f5b9cf'],belt:'#e85f92'}
 ];
 // Build a level and prove it can be finished: a simple bot plays it, and the belt is sized from the fullest it ever got.
-function makeBelt(n){
-  const set=BELT_SETS[n%3];
-  for(let seed=0;;seed++){ const r=rng(7000+n*31+seed*977), T=Math.min(8,4+Math.floor(n/2)), pool=set.items.slice(); for(let i=pool.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]] } const types=pool.slice(0,T);
+const beltCache={};
+function makeBelt(n){ if(!beltCache[n]){ // of a few candidates, keep the one where planning helps most
+    const all=[]; for(let s=0;s<14;s++) all.push(beltTry(n,s)); all.sort((a,b)=>(b.sloppy-b.peak)-(a.sloppy-a.peak)); const B=all[Math.min(all.length-1,Math.max(0,8-n))];
+    const k=Math.max(.15,.95-n*.05); B.cap=clamp(Math.round(B.peak+Math.max(3,(B.sloppy-B.peak)*k)),12,40); beltCache[n]=B }
+  const B=beltCache[n]; return {...B,cols:B.cols.map(c=>c.slice()),orders:B.orders.map(o=>({...o}))} }
+// play a level on paper; returns the fullest the belt ever got
+function beltPeak(cols,orders,pick){ const C=cols.map(c=>c.slice()), Q=orders.map(o=>({...o})), act=Q.splice(0,4), belt={}; let on=0, peak=0;
+  while(C.some(c=>c.length)){ const c=pick(C.filter(c=>c.length),act,belt), t=c[0]; do{ c.shift(); belt[t]=(belt[t]||0)+1; on++ }while(c[0]===t); peak=Math.max(peak,on);
+    for(let ch=true;ch;){ ch=false; for(let i=0;i<act.length;i++){ const a=act[i], k=Math.min(a.need,belt[a.type]||0); if(k){ a.need-=k; belt[a.type]-=k; on-=k; ch=true } if(!a.need){ const q=Q.shift(); q?act[i]=q:act.splice(i,1); ch=true; break } } } }
+  return peak }
+function beltTry(n,seed){ const set=BELT_SETS[n%3], r=rng(7000+n*31+seed*977), T=Math.min(8,4+Math.floor(n/2)), pool=set.items.slice(); for(let i=pool.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]] } const types=pool.slice(0,T);
     const G0=Math.min(22,7+Math.round(n*1.1)), orders=[]; let last=[];
     for(let i=0;i<G0;i++){ let t; do t=types[Math.floor(r()*T)]; while(last.includes(t)&&T>3); last=[t,...last].slice(0,T>5?3:2); orders.push({type:t,need:2+Math.floor(r()*Math.min(5,2.5+n*.3))}) }
     const chunks=[]; orders.forEach(o=>{ let k=o.need; while(k>0){ const c=Math.min(k,1+Math.floor(r()*3)); chunks.push([o.type,c]); k-=c } });
-    const w=2+Math.min(13,Math.floor(n*.9)); for(let i=0;i<chunks.length;i++){ const j=Math.min(chunks.length-1,i+Math.floor(r()*w)); [chunks[i],chunks[j]]=[chunks[j],chunks[i]] }
+    const w=3+Math.min(17,Math.floor(n*1.2)); for(let i=0;i<chunks.length;i++){ const j=Math.min(chunks.length-1,i+Math.floor(r()*w)); [chunks[i],chunks[j]]=[chunks[j],chunks[i]] }
     const cols=[[],[],[],[],[]]; chunks.forEach(c=>{ const o=cols.map((q,i)=>[q.length+r()*5,i]).sort((a,b)=>a[0]-b[0])[0][1]; for(let k=0;k<c[1];k++) cols[o].push(c[0]) });
-    // bot
-    const C=cols.map(c=>c.slice()), Q=orders.map(o=>({...o})), act=Q.splice(0,4), belt={}; let on=0, peak=0;
-    while(C.some(c=>c.length)){ let best=null,bs=1e9; C.forEach(c=>{ if(!c.length) return; const d=c.findIndex(t=>act.some(a=>a.type===t)); const s=d<0?900:d; if(s<bs){ bs=s; best=c } }); const t=best[0]; do{ best.shift(); belt[t]=(belt[t]||0)+1; on++ } while(best[0]===t); peak=Math.max(peak,on);
-      for(let ch=true;ch;){ ch=false; for(let i=0;i<act.length;i++){ const a=act[i], k=Math.min(a.need,belt[a.type]||0); if(k){ a.need-=k; belt[a.type]-=k; on-=k; ch=true } if(!a.need){ const q=Q.shift(); q?act[i]=q:act.splice(i,1); ch=true; break } } } }
-    if(peak>30&&seed<40) continue;
-    return {n,set,cols,orders,total:orders.reduce((a,o)=>a+o.need,0),cap:clamp(peak+Math.max(5,13-Math.floor(n*.5)),16,40),types} }
-}
+    const wise=(C,act)=>{ let best=C[0],bs=1e9; C.forEach(c=>{ const d=c.findIndex(t=>act.some(a=>a.type===t)), s=d<0?900:d; if(s<bs){ bs=s; best=c } }); return best };
+    const peak=beltPeak(cols,orders,wise), runs=[0,1,2,3,4].map(()=>beltPeak(cols,orders,C=>C[Math.floor(r()*C.length)])).sort((a,b)=>a-b);
+    return {n,set,cols,orders,types,peak,sloppy:runs[2],total:orders.reduce((a,o)=>a+o.need,0)} }
 class Belt{
   constructor(n,done){ Object.assign(this,makeBelt(n)); this.done=done; this.t=0; this.paused=true; this.slots=Array(this.cap).fill(null); this.off=0; this.fly=[]; this.fx=[]; this.pops=[]; this.served=0; this.earned=0; this.combo=0; this.ct=0; this.best=0; this.shk={}; this.queue=this.orders.slice(); this.seats=[null,null,null,null]; this.nextG=.2; this.par=this.total*.68+12; this.m=VENUES[Math.max(0,S.open.lastIndexOf(1))].m; this.v={id:this.set.bg};
     const r=rng(n*13+3), ids=[...Array(GUESTS)].map((_,i)=>'c'+(i+1)); for(let i=ids.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]] } this.cast=ids.slice(0,8); this.ci=0; this.place() }
