@@ -103,6 +103,13 @@ def person(skin, hair, hcol, fit, c1, c2, mood, extra=(), iris='#5a3a1e', face='
     if 'chef' in extra:
         w = mat('#ffffff', .8); lathe([(0, .5), (.95, .5), (1.0, 1.0), (.97, 1.02), (0, 1.02)], w, scale=(1, .92, 1), loc=(0, .08, .1)); [tag(ball(.46, w, (.58*math.cos(R(a)), .52*math.sin(R(a))+.08, 1.42), wob=.06, seed=a), 'p%d' % (a//60)) for a in range(0, 360, 60)]; ball(.62, w, (0, .08, 1.6))
         [ball(.075, mat('#ff5a3c', .4, .4), (s*.24, -.68, z), (1, .5, 1)) for s in (-1, 1) for z in (-1.5, -1.8, -2.1)]; slab([(-.44, .1), (.44, .1), (0, -.44)], .09, mat('#ff5a3c', .6), (0, -.52, -1.05), (72, 0, 0))
+def legs(c2, pose, shoe='#4a3028'):
+    """Full-body version: trousers and shoes. pose: a / b (walking), sit."""
+    m = mat(c2, .75); k = mat(shoe, .5, .3)
+    for s in (-1, 1):
+        d = {'a': s*.42, 'b': -s*.42, 'stand': 0}.get(pose, 0)
+        if pose == 'sit': tag(tube([(s*.42, 0, -2.45), (s*.44, -.6, -2.6), (s*.44, -1.05, -2.7)], .33, m), 'l%d' % s); tag(tube([(s*.44, -1.05, -2.7), (s*.44, -1.1, -3.3)], .28, m), 'm%d' % s); tag(ball(.3, k, (s*.44, -1.28, -3.5), (.95, 1.4, .7)), 'f')
+        else: tag(tube([(s*.42, 0, -2.4), (s*.42, -d*.5, -2.95), (s*.42, -d, -3.5)], .33, m), 'l%d' % s); tag(ball(.31, k, (s*.42, -d-.14, -3.72+abs(d)*.18), (.95, 1.45, .7)), 'f')
 def S_last(): return bpy.context.scene.objects[-1]
 L = 'lash'
 C = {
@@ -137,8 +144,28 @@ C = {
  'vip': (SK[0], 'sidepart', '#f0c04a', 'suit', '#7a35c8', '#ffe9b0', ('crown',), '#3f8fd0', 'long'),
  'critic': (SK[3], 'pomp', '#55505a', 'suit', '#2b2c38', '#ffffff', ('stache', 'glasses', 'brow'), '#3a2214', 'long'),
  'chef': (SK[2], 'short', '#2a1a14', 'tee', '#ffffff', '#ffffff', ('chef',), '#5a3218', 'round')}
+TR = {'suit': None, 'overall': None}
+# ---- restaurant staff: role_number
+STAFF = {
+ 'chef1': C['chef'], 'chef2': (SK[4], 'bald', '#2a1a14', 'tee', '#ffffff', '#ffffff', ('chef', 'goatee'), '#4a2c18', 'round'), 'chef3': (SK[0], 'pony', '#c8602a', 'tee', '#ffffff', '#ffffff', (L, 'chef', 'freck'), '#3f8a5a', 'heart', '#d8505a'),
+ 'waiter1': (SK[1], 'sidepart', '#4a2c1c', 'vest', '#ffffff', '#c8323c', (), '#3f7fc0', 'long'), 'waiter2': (SK[5], 'topbun', '#1f1412', 'vest', '#ffffff', '#c8323c', (L, 'earr'), '#4a2a16', 'heart', '#c8404a'), 'waiter3': (SK[2], 'spiky', '#2a2030', 'vest', '#ffffff', '#c8323c', ('glasses',), '#4a2c18', 'round'),
+ 'cleaner1': (SK[3], 'bob', '#3a2218', 'overall', '#ffe08a', '#2f9a8f', (L, 'bandana'), '#5a3a1a', 'round', '#c85a5a'), 'cleaner2': (SK[0], 'short', '#d8a04a', 'overall', '#ffe08a', '#2f9a8f', ('cap',), '#3f8fd0', 'wide'), 'cleaner3': (SK[1], 'bald', '#c8c4c0', 'overall', '#ffe08a', '#2f9a8f', ('stache', 'wrink'), '#4a6a90', 'round'),
+ 'cashier1': (SK[2], 'wavy', '#3a2018', 'collar', '#ff8b3c', '#ffffff', (L,), '#5a3218', 'heart', '#d8505a'), 'cashier2': (SK[4], 'shortcurl', '#241410', 'collar', '#ff8b3c', '#ffffff', ('glasses',), '#4a2c18', 'long'),
+ 'manager1': (SK[1], 'bob', '#5a3a2a', 'suit', '#4a4f8a', '#ffffff', (L, 'glasses'), '#3f6a90', 'long', '#c8404a'), 'manager2': (SK[3], 'pomp', '#2a2022', 'suit', '#4a4f8a', '#ffffff', ('beard',), '#4a2c18', 'square')}
+def body_sprites(out):
+    import colorsys
+    T = ['#4a5f8f', '#6a4a3a', '#3f4450', '#5a7a5a', '#8a5a6a']
+    for i, (n, row) in enumerate(list(STAFF.items())+[(k, v) for k, v in C.items() if k != 'chef']):
+        sk, hr, hc, ft, a, b, ex, ir, fc, *lp = row; tr = '#3f4450' if n in STAFF and not n.startswith('cleaner') else b if ft == 'overall' else a if ft == 'suit' else T[i % 5]
+        for pose, az in (('a', 28), ('b', 28), ('back', 208), ('sit', 28)):
+            p = f'{out}/{n}_{pose}.png'
+            if os.path.exists(p): continue
+            reset(190, 260, 20, world='#fff0e0', strength=.75); r = R(az-28); rot = lambda x, y, z: (x*math.cos(r)-y*math.sin(r), x*math.sin(r)+y*math.cos(r), z)
+            area(rot(-5, -7, 6), 760, 7, '#fff1dc'); area(rot(6, -5, 1), 220, 6, '#ffe0d0'); area(rot(3, 6, 5), 420, 3)
+            cam(22, 6.9, (0, 0, -1.12), azim=az); person(sk, hr, hc, ft, a, b, 'ok' if pose != 'sit' else 'happy' if n in STAFF else 'ok', ex, ir, fc, *lp); legs(tr, 'a' if pose == 'back' else pose); render(p, (2.2, .8, .7))
 MOODS = ('happy', 'ok', 'meh', 'angry', 'wow')
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.argv[1] == 'bodies': body_sprites(sys.argv[2])
+elif __name__ == '__main__':
     out = sys.argv[1]; pick = sys.argv[2].split(',') if len(sys.argv) > 2 and sys.argv[2] else []; moods = sys.argv[3].split(',') if len(sys.argv) > 3 else MOODS
     for n, (sk, hr, hc, ft, a, b, ex, ir, fc, *lp) in C.items():
         if pick and n not in pick: continue
