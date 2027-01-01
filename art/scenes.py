@@ -120,18 +120,18 @@ def bg6():
     for X in (-5.7, -1.9, 1.9, 5.7): table(X, 2.9, '#fff3f6')
     area((0, -1, 7), 700, 6, '#ffe0b0', (0, 4, 1))
 SKY = {1: '#7fd0ff', 2: '#8fdcff', 3: '#ffe6c8', 4: '#ffcf9f', 5: '#8fd8ff', 6: '#8f8fe0'}
-def counter(i):
+def counter(i, rows=9):
     """worktop seen from the cook's side. World y=0 is screen centre."""
     tops = {1: ('#d99a5a', '#c8854a'), 2: ('#39c0b8', '#2fb0a8'), 3: ('#f3e6d3', '#dcc6ac'), 4: ('#a8683c', '#8f5430'), 5: ('#f2dfe6', '#dcc3cf'), 6: ('#3f3b58', '#5a5478')}
     ledge = {1: '#e8453c', 2: '#ffb93f', 3: '#2f8f5b', 4: '#26202a', 5: '#ffb0c8', 6: '#e0b04a'}
     fr = {1: '#ffffff', 2: '#ff7f5f', 3: '#a8522f', 4: '#c8202c', 5: '#ffffff', 6: '#8a2f5a'}
     c1, c2 = tops[i]
     if i in (1, 4):
-        for k in range(9): box(26, 1.02, .4, mat(c1 if k % 2 else c2, .4, .35, color2=c2 if k % 2 else c1, scale=.9), (0, -4.6+k*1.03, -.2), bevel=.03)
+        for k in range(9-rows, 9): box(26, 1.02, .4, mat(c1 if k % 2 else c2, .4, .35, color2=c2 if k % 2 else c1, scale=.9), (0, -4.6+k*1.03, -.2), bevel=.03)
     elif i in (2, 3):
         for a in range(26):
-            for b in range(9): box(1, 1, .4, mat(c1 if (a+b) % 2 else c2, .25, .7), (-12.5+a*1.02, -4.6+b*1.03, -.2), bevel=.035)
-    else: box(26, 9.4, .4, mat(c1, .12, .9, color2=c2, scale=.7, thr=(.35, .75)), (0, -.5, -.2), bevel=.05)
+            for b in range(9-rows, 9): box(1, 1, .4, mat(c1 if (a+b) % 2 else c2, .25, .7), (-12.5+a*1.02, -4.6+b*1.03, -.2), bevel=.035)
+    else: box(26, 9.4+(rows-9)*1.03, .4, mat(c1, .12, .9, color2=c2, scale=.7, thr=(.35, .75)), (0, -.5-(rows-9)*.515, -.2), bevel=.05)
     box(26, .8, .75, mat(fr[i], .35, .6), (0, 4.45, .1), bevel=.05); box(26.2, 1.15, .16, mat(ledge[i], .3, .7), (0, 4.4, .55), bevel=.06)
     for k in range(26): box(.5, .05, .3, mat(ledge[i], .4, .4), (-12.5+k, 4.03, .15), bevel=.02) if i in (1, 5) else ball(.12, mat(ledge[i], .3, .7), (-12.5+k, 4.04, .15), (1, .4, 1), seg=12)
 # ---- buildings for map / cards ----
@@ -184,29 +184,30 @@ def b6():
             for b in range(int(h/.6)): box(.3, .06, .36, mat('#ffe08a' if (a*3+b*5+int(z)) % 4 else '#a8e0ff', .3, emit=1.2), ((a-(n-1)/2)*.5, -w*.4-.01, z+.45+b*.6), bevel=.01); box(.06, .3, .36, mat('#ffe08a' if (a+b) % 3 else '#a8e0ff', .3, emit=1.0), (w/2+.01, (a-(n-1)/2)*.42, z+.45+b*.6), bevel=.01)
     lathe([(0, 1.5), (.05, 1), (.3, .7), (.75, .35), (.85, 0), (0, 0)], g, (0, 0, 7.6)); box(1.5, .8, .12, mat('#c8204a', .5), (0, -1.75, 1.2)); [cyl(.05, 1.2, g, (x, -2.1, .6)) for x in (-.7, .7)]; box(.8, .1, 1, mat('#fff0c0', .4, emit=1.5), (0, -1.46, .5)); box(.9, 1.4, .03, mat('#c8204a', .9), (0, -2.3, .02)); [ball(.28, mat('#3f9f46', .7), (x, -1.9, .3), wob=.2) for x in (-1.5, 1.5)]
 MAPPOS = [(-15.5, -4.2), (-8.6, 2.6), (-1.6, -3.6), (4.6, 3.6), (9.4, -3.8), (15.8, 2.8)]
-def mapscene():
+MAPPOS_P = [(-4.4, -18.3), (4.5, -12), (-4.4, -5.6), (4.5, .8), (-4.4, 7.2), (4.5, 13.2)]
+def mapscene(tall=False):
+    MAPPOS = MAPPOS_P if tall else globals()['MAPPOS']; RX, RY = (9.9, 25.5) if tall else (22.5, 11.8)
     random.seed(11); box(90, 70, .1, mat('#2fb7e0', .15, .8, color2='#49cdea', scale=.2, bump=.3, bscale=1), (0, 0, -1.0))
     out = []
-    for i in range(80): a = 6.283*i/80; r = 1+.05*math.sin(5*a)+.04*math.sin(9*a+1); out.append((22.5*r*math.cos(a)*(1 if abs(math.cos(a)) < .9 else 1), 11.8*r*math.sin(a)))
+    for i in range(80): a = 6.283*i/80; r = 1+.05*math.sin(5*a)+.04*math.sin(9*a+1); out.append((RX*r*math.cos(a), RY*r*math.sin(a)))
     slab([(x*1.05, y*1.08) for x, y in out], .5, mat('#ffe2a0', .9), (0, 0, -1.05), bevel=.2); slab(out, .75, mat('#86d65a', .9, color2='#74c94d', scale=.25), (0, 0, -.75), bevel=.25)
-    path = [(-21, -7)]+[p for i, p in enumerate(MAPPOS)]+[(21, 5)]
-    pts = [(-20, -6.4, .02)]+[(x, y-2.6, .02) for x, y in MAPPOS]+[(20.5, 1.5, .02)]
+    pts = ([(0, -24.5, .02)] if tall else [(-20, -6.4, .02)])+[(x, y-2.6, .02) for x, y in MAPPOS]+([(0, 23, .02)] if tall else [(20.5, 1.5, .02)])
     for r, m, z in ((1.15, mat('#fff3d8', .9), 0), (.85, mat('#8b93a3', .9), .05)):
         o = tube(pts, r, m, res=16); o.scale = (1, 1, .06); o.location.z = z+.02
     c = S.objects[-1]
     def near(x, y, d): return any(math.hypot(x-a, y-b) < d for a, b in MAPPOS) or any(math.hypot(x-(p[0]+(q[0]-p[0])*t/10), y-(p[1]+(q[1]-p[1])*t/10)) < 1.7 for p, q in zip(pts, pts[1:]) for t in range(11))
     cs = [('#ff9f7a', '#c8452e'), ('#ffd97a', '#d98a1f'), ('#8fd8c8', '#2f8f80'), ('#ffb3c4', '#c84f78'), ('#a8c8ff', '#4a6fc0'), ('#ffe9c0', '#b8763a')]; used = []; k = 0
     for i in range(600):
-        x, y = u(-20, 20), u(-10, 10)
-        if (x/20.5)**2+(y/10.6)**2 > .93 or near(x, y, 3.6) or any(math.hypot(x-a, y-b) < d for a, b, d in used): continue
+        x, y = (u(-9, 9), u(-24, 24)) if tall else (u(-20, 20), u(-10, 10))
+        if (x/(RX*.91))**2+(y/(RY*.9))**2 > .93 or (tall and (abs(x) < 3.9 or any(abs(x-a) < 4.2 and -3 < y-b < 5 for a, b in MAPPOS))) or near(x, y, 3.6) or any(math.hypot(x-a, y-b) < d for a, b, d in used): continue
         if k < 16: 
             c1, c2 = cs[k % 6]; h = u(1.2, 2); box(1.5, 1.3, h, mat(c1, .7), (x, y, h/2)); bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=4, radius1=1.35, radius2=.0, depth=.9); add(bm, mat(c2, .6), (x, y, h+.44), (0, 0, 45), smooth=False); box(.35, .08, .6, '#8a5a34', (x-.3, y-.66, .3)); box(.36, .08, .36, mat('#ffe9a0', .3, emit=.5), (x+.3, y-.66, .75)); used.append((x, y, 2.1)); k += 1
         elif k < 85: tree(x, y, u(.75, 1.15), ['#4fb53f', '#3f9f46', '#6cc24a'][k % 3]); used.append((x, y, 1.15)); k += 1
-    for x, y, z, s in [(-20, 9, 4, .9), (18, -10, 4, .8), (3, 11, 4.5, .8)]: cloud(x, y, z, s)
-    for x, y in [(-23.5, 3), (24, -4)]: lathe([(0, 0), (.4, .05), (.9, .5), (.85, .5), (0, .2)], mat('#ffffff', .4), (x, y, -.95), scale=(1.5, .8, 1)); slab([(0, 0), (1.2, 0), (0, 2)], .05, mat('#ff5f6f', .6), (x, y, -.4), (90, 0, 0), .01)
+    for x, y, z, s in ([(-7, 21, 4, .8), (7.5, -23, 4, .7)] if tall else [(-20, 9, 4, .9), (18, -10, 4, .8), (3, 11, 4.5, .8)]): cloud(x, y, z, s)
+    for x, y in ([(8.4, 22.5), (-8.2, -24)] if tall else [(-23.5, 3), (24, -4)]): lathe([(0, 0), (.4, .05), (.9, .5), (.85, .5), (0, .2)], mat('#ffffff', .4), (x, y, -.95), scale=(1.5, .8, 1)); slab([(0, 0), (1.2, 0), (0, 2)], .05, mat('#ff5f6f', .6), (x, y, -.4), (90, 0, 0), .01)
 def mapcam(): return cam(50, 41, (0, 0, .6))
 if __name__ == '__main__':
-    out = sys.argv[1]; q = float(os.environ.get('Q', '1')); names = sys.argv[2:] or ['bg%d' % i for i in range(1, 7)]+['counter%d' % i for i in range(1, 7)]+['b%d' % i for i in range(1, 7)]+['map', 'icon']
+    out = sys.argv[1]; q = float(os.environ.get('Q', '1')); names = sys.argv[2:] or ['bg%d' % i for i in range(1, 7)]+['counter%d' % i for i in range(1, 7)]+['b%d' % i for i in range(1, 7)]+['pcounter%d' % i for i in range(1, 7)]+['map', 'pmap', 'icon']
     for n in names:
         p = f'{out}/{n}.png'
         if len(sys.argv) == 2 and os.path.exists(p): continue
@@ -215,6 +216,12 @@ if __name__ == '__main__':
             if i in (1, 2, 5): sun((48, 12, -28), 3.0)
             else: sun((50, 5, -20), .5)
             globals()[n]()
+        elif n.startswith('pcounter'):  # portrait worktop, same pixels-per-unit as landscape
+            reset(int(900*q), int(1025*q), 48, True); sun((38, -14, 0), 2.1); area((-9, -6, 9), 700, 6, '#fff0d8'); cam(48, 820/65, (0, -2.85, 0)); counter(int(n[8]), 20)
+        elif n == 'pmap':
+            reset(int(900*q), int(1950*q), 48, False, '#cfeaff', .7); sun((42, 16, -35), 3.0); c = mapcam(); mapscene(True)
+            from bpy_extras.object_utils import world_to_camera_view as wv
+            bpy.context.view_layer.update(); json.dump([[round(v.x, 4), round(1-v.y, 4)] for v in [wv(bpy.context.scene, c, Vector((x, y, 0))) for x, y in MAPPOS_P]], open(f'{out}/pmap.json', 'w'))
         elif n.startswith('counter'):
             reset(int(W*q), int(510*q), 48, True); sun((38, -14, 0), 2.1); area((-9, -6, 9), 700, 6, '#fff0d8'); cam(48, 24, (0, 1.05, 0)); counter(int(n[7]))
         elif n[0] == 'b':

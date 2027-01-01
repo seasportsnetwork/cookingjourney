@@ -11,6 +11,8 @@ A time-management cooking game. Start with a burger cart on Main Street and cook
 | 5 | Garden Catering | Steak dinners, cupcakes, punch |
 | 6 | Sky Hotel | Pancake brunch, croissants, coffee |
 
+Plays in portrait or landscape; turn the phone to switch.
+
 Each kitchen has 10 levels, 8 upgrades and a Slice Rush bonus round after levels 5 and 10. No ads, no purchases, plays offline.
 
 ## Install

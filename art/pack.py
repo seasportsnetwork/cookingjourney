@@ -19,6 +19,6 @@ for f in glob.glob(f'{src}/people/*.png'): go(f, punch=(1.06, 1.12))
 for f in glob.glob(f'{src}/final/*.png'):
     n = os.path.basename(f)
     if n == 'icon.png': continue
-    go(f, q=86, punch=None if n[:2] in ('b5', 'ma') or n in ('counter5.png', 'bg5.png') else (1.05, 1.12))
+    go(f, q=86, punch=None if n[:2] in ('b5', 'ma') or n in ('counter5.png', 'pcounter5.png', 'pmap.png', 'bg5.png') else (1.05, 1.12))
 m = json.load(open(f'{src}/final/map.json'))
-open(f'{www}/js/atlas.js', 'w').write('const BOX='+json.dumps(box, separators=(',', ':'))+';\nconst MAPPOS='+json.dumps(m)+';\n')
+open(f'{www}/js/atlas.js', 'w').write('const BOX='+json.dumps(box, separators=(',', ':'))+';\nconst MAPPOS='+json.dumps(m)+';\nconst MAPPOS_P='+json.dumps(json.load(open(f'{src}/final/pmap.json')))+';\n')
