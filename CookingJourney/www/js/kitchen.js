@@ -56,7 +56,7 @@ class Kitchen{
     this.plates.forEach((p,i)=>{ p.x=P?[262,446][i%2]:[695,898][i%2]; p.y=(P?[884,1012]:[428,556])[i>>1] });
     [...this.cook,...this.locked].forEach(c=>{ if(c.side){ c.x=P?630:450; c.y=(P?[884,1012]:[424,552])[c.i] } else if(P){ c.x=cols[c.q]; c.y=1146 } else { c.x=[1140,1300][c.twin?c.ci:c.i%2]; c.y=[424,552][c.twin?c.i:c.i>>1] } });
     if(P){ const n=this.bins.length, rows=n>4?[Math.ceil(n/2),n>>1]:[n]; let k=0; rows.forEach((m,ri)=>{ for(let i=0;i<m;i++){ const b=this.bins[k++]; b.x=360+(i-(m-1)/2)*175; b.y=rows.length>1?[1285,1416][ri]:1330 } }) }
-    else { let x=600, m=this.bins.filter(b=>b.meat), q=0; this.bins.forEach(b=>{ b.y=652; if(b.sd) b.x=450; else if(b.meat) b.x=m.length>1?1160+130*q++:1220; else { b.x=x; x+=118 } }) } }
+    else { let x=600, m=this.bins.filter(b=>b.meat), q=0; this.bins.forEach(b=>{ b.y=652; if(b.sd) b.x=450; else if(b.meat) b.x=m.length>1?1160+130*q++:this.bins.length>7?1322:1220; else { b.x=x; x+=118 } }) } }
   get openItems(){ const o=[]; this.slots.forEach(c=>{ if(c&&c.st==='wait') c.items.forEach(it=>{ if(!it.done) o.push({c,it}) }) }); return o }
   pop(key){ this.anim[key]=this.t } shake(key){ this.anim['s'+key]=this.t; Snd.play('bad') }
   say(t,x,y,c='#fff',s=34){ g.font=`800 ${s}px ${FONT}`; const hw=g.measureText(t).width/2+14; x=clamp(x,hw,W-hw); this.pops.push({t,x,y,c,s,a:0}) }
