@@ -312,6 +312,26 @@ def croissant_raw(): _croissant('#ffe9b8', '#fff3d4')
 @f
 def juice(): glass('#ff9a1a', '#ffc04d', garnish=('#ff8a00', '#ffd08a'), straw='#ffffff')
 
+@f
+def bacon():
+    for x, c in ((-.34, 0), (.34, 1)):
+        for k, (dx, col) in enumerate(((-.2, '#a8321f'), (-.07, '#ffd9b0'), (.06, '#c8452a'), (.19, '#8f2a1a'))): tube([(x+dx, -1.05+t*.3, .1+.07*math.sin(t*1.8+c)) for t in range(8)], .085, mat(col, .35, .6))
+@f
+def onion():
+    for x, y, r, z in ((-.36, -.28, .42, .05), (.38, -.2, .38, .07), (.02, .36, .44, .09)):
+        for q, c in ((1, '#a8408f'), (.74, '#f4d8f0'), (.48, '#c87ab8')): torus(r*q, .055, mat(c, .2, .9), (x, y, z), scale=(1, 1, .8))
+@f
+def jalapeno():
+    for i in range(9): x, y = disk(.62); cyl(.19, .08, mat('#4fae2f', .25, .8), (x, y, .08+.03*(i % 4)), (u(-15, 15), u(-15, 15), 0)); cyl(.13, .09, mat('#c8ea8a', .3, .6), (x, y, .085+.03*(i % 4))); [ball(.03, mat('#fff6d0', .4), (x+.06*math.cos(a), y+.06*math.sin(a), .14+.03*(i % 4)), seg=8) for a in (0, 2.1, 4.2)]
+@f
+def olives():
+    for i in range(11): x, y = disk(.6); torus(.12, .075, mat('#2f2a3a' if i % 2 else '#6f8f2a', .2, .9), (x, y, .09+.03*(i % 3)), (u(-25, 25), u(-25, 25), 0))
+@f
+def carrots():
+    for i, (x, y, a) in enumerate(((-.5, .5, 20), (-.3, .2, -10), (.05, .55, 35), (-.62, .12, 60), (-.1, .72, -30))): o = lathe([(0, 0), (.07, .03), (.17, .75), (.12, .85), (0, .87)], mat('#ff8a1f', .3, .6), loc=(x, y, .12), rot=(90, 0, a)); tube([(x+.8*math.sin(R(a)), y-.8*math.cos(R(a)), .14), (x+1.02*math.sin(R(a)), y-1.02*math.cos(R(a)), .24)], .05, mat('#4fae3f', .5))
+@f
+def banana():
+    for i, (x, y) in enumerate(((.3, -.35), (.55, -.1), (.1, -.12), (.42, .16), (.12, .22), (-.1, -.38))): cyl(.21, .1, mat('#ffe9a0', .35, .5), (x, y, .07+.05*(i % 3)), (u(-8, 8), u(-8, 8), 0)); cyl(.07, .105, mat('#e8c868', .4), (x, y, .072+.05*(i % 3)))
 if __name__ == '__main__':
     out = sys.argv[1]; names = sys.argv[2:] or list(F)
     for n in names:

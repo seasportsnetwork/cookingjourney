@@ -119,7 +119,45 @@ def bg6():
             torus(r, .035, g, (X, 2.4, z)); [(ball(.075, mat('#fff0c0', .3, emit=5), (X+r*math.cos(6.283*k/n), 2.4+r*math.sin(6.283*k/n), z+.12), seg=10), ball(.06, mat('#eaf8ff', .03, 1), (X+r*math.cos(6.283*k/n), 2.4+r*math.sin(6.283*k/n), z-.13), (.7, .7, 1.7), seg=8)) for k in range(n)]
     for X in (-5.7, -1.9, 1.9, 5.7): table(X, 2.9, '#fff3f6')
     area((0, -1, 7), 700, 6, '#ffe0b0', (0, 4, 1))
-SKY = {1: '#7fd0ff', 2: '#8fdcff', 3: '#ffe6c8', 4: '#ffcf9f', 5: '#8fd8ff', 6: '#8f8fe0'}
+def crowd(y, z0, rows, dz, dy, n=30, w=22):
+    for r in range(rows):
+        for k in range(n): x = -w/2+w*(k+.5*(r % 2))/n; c = ['#ff6a5a', '#ffd23d', '#4aa8f0', '#ffffff', '#5cc86a', '#ff9f3d'][(k*7+r*3) % 6]; ball(.24, mat(['#ffdcc2', '#c98a5a', '#7a4b30', '#e8ad7c'][(k*5+r) % 4], .7), (x, y+r*dy, z0+r*dz+.42), seg=12); ball(.32, mat(c, .8), (x, y+r*dy, z0+r*dz), (1, .7, 1), seg=12)
+def bg7():  # stadium
+    box(60, 30, .1, mat('#8f97a6', .9), (0, 0, -.05)); [box(26, 1.1, .75, mat('#b8c0cc' if r % 2 else '#a4adbb', .8), (0, 6+r*1.0, .6+r*.7)) for r in range(8)]; crowd(5.9, 1.35, 8, .7, 1.0, 34, 24)
+    for X in (-8, 8): cyl(.14, 9, mat('#5a6474', .5), (X, 14.5, 4.5)); [[ball(.3, mat('#fffbe0', .3, emit=4), (X-1+i*.66, 14, 8.2+j*.6)) for i in range(4)] for j in range(3)]
+    box(6, .3, 2.2, mat('#2a3040', .5), (0, 14, 8.2)); text('GO TEAM!', 1.0, mat('#ffd23d', .5, emit=2), (0, 13.8, 8.2)); [[slab([(-.35, 0), (.35, 0), (0, -.9)], .04, mat(['#ff5a4f', '#ffd23d', '#4aa8f0'][k % 3], .7), (-10+k*.9, 4.6, 4.9-.5*abs(math.sin(k*.45))), (90, 0, 0), .01) for k in range(23)]]
+    box(26, .3, 1.1, mat('#e8453c', .5), (0, 5.2, .55)); [text(t, .6, mat('#ffffff', .6), (X, 5.0, .6)) for X, t in ((-7, 'HOT FOOD'), (0, 'COOKING JOURNEY'), (7, 'HOT FOOD'))]
+def bg8():  # night market
+    random.seed(4); box(60, 40, .1, mat('#6a5a7a', .6, .3), (0, 10, -.05)); cs = ['#e8453c', '#ffb02e', '#2fa8a0', '#8a5ae0', '#ff6f9f', '#4aa8f0']
+    for i in range(6): X = -9.2+i*3.7; box(3.0, 1.6, 1.1, mat('#8a5a3a', .7), (X, 5.4, .55)); [cyl(.06, 3, '#4a3428', (X+s*1.4, 4.7, 1.5)) for s in (-1, 1)]; awning(3.3, X, 4.9, 3.0, cs[i], n=7, d=1.1); box(2.8, .1, 1.3, mat('#ffcf80', .6, emit=1.1), (X, 6.2, 1.9)); [ball(.17, mat(cs[(i+k) % 6], .5), (X-1.1+k*.37, 4.9, 1.25)) for k in range(7)]
+    for i in range(7): house(-10.5+i*3.5, 11, 3.2, u(5, 8), ['#5a4a8a', '#4a5a9a', '#6a4a8a'][i % 3], '#3a2f5a')
+    for r, (y, z) in enumerate(((3.4, 4.4), (2.6, 5.1))): [ (ball(.3, mat(['#ff5a3a', '#ffc23d', '#ff7fb0'][(k+r) % 3], .6, emit=1.5), (-9.5+k*1.45+r*.7, y, z-.4*abs(math.sin(k*.9))), (1, 1, .85))) for k in range(14)]
+    ball(1.1, mat('#fff3c8', .6, emit=2), (7.5, 30, 12))
+def bg9():  # ski resort
+    random.seed(6); box(80, 60, .1, mat('#f4f8ff', .9, color2='#dfe9fa', scale=.5), (0, 10, -.05))
+    for X, Y, h, r in ((-9, 34, 13, 10), (2, 38, 17, 13), (13, 34, 12, 10)): lathe([(r, 0), (r*.55, h*.45), (r*.2, h*.85), (0, h)], mat('#8fa4c8', .9), (X, Y, -1), seg=9, sub=0); lathe([(r*.37, h*.64), (r*.2, h*.86), (0, h+.1)], mat('#ffffff', .9), (X, Y-.1, -1), seg=9, sub=0)
+    for X, c in ((-6.5, '#a8623a'), (6.2, '#8f5230')):
+        box(5, 3, 2.6, mat(c, .8, color2='#7a4528', scale=2), (X, 8, 1.3)); [box(5.9, 2.6, .25, mat('#ffffff', .9), (X, 8+s*1.0, 3.5), (s*-38, 0, 0), .1) for s in (-1, 1)]; [box(.9, .1, .9, mat('#ffdf8a', .5, emit=1.2), (X+dx, 6.45, 1.5)) for dx in (-1.5, 0, 1.5)]; cyl(.25, 1.2, mat('#7a5a4a', .8), (X+1.5, 8.6, 4.4))
+    for i in range(13):
+        X = -11+i*1.85; Y = 5+u(0, 7); s = u(.8, 1.3)
+        if 2 < abs(X) < 9 and Y > 5.6: Y = 4.6
+        cyl(.1*s, .5*s, mat('#7a5034', .8), (X, Y, .25*s)); [(lathe([(0, 1.0*s), (.35*s, .5*s), (.85*s-k*.2*s, 0), (0, 0)], mat('#3f8a5a', .8), (X, Y, .4*s+k*.55*s), seg=12), lathe([(0, 1.04*s), (.22*s, .7*s), (.4*s-k*.08*s, .45*s), (0, .5*s)], mat('#ffffff', .9), (X, Y, .42*s+k*.55*s), seg=12)) for k in range(3)]
+    [ball(r, mat('#ffffff', .9), (0, 5, z)) for r, z in ((.7, .6), (.5, 1.5), (.36, 2.2))]; lathe([(0, .5), (.06, .1), (.07, 0), (0, 0)], mat('#ff8a1f', .5), (0, 4.65, 2.2), rot=(90, 0, 0)); [ball(.05, '#22222a', (s*.13, 4.67, 2.32)) for s in (-1, 1)]; torus(.38, .1, mat('#e8323c', .7), (0, 5, 1.88)); bulbs(-10, 10, 3, 5.0, .5, 24)
+def bg10():  # carnival
+    random.seed(8); box(80, 60, .1, mat('#e8c890', .9), (0, 10, -.05)); cx, cz, Rr = -4.6, 5.2, 4.1
+    torus(Rr, .12, mat('#ff6f9f', .5), (cx, 12, cz), (90, 0, 0)); torus(Rr*.72, .07, mat('#ffffff', .5), (cx, 12, cz), (90, 0, 0)); 
+    for k in range(12): a = k*math.pi/6; X, Z = cx+Rr*math.cos(a), cz+Rr*math.sin(a); cyl(.05, Rr, mat('#ffffff', .5), ((cx+X)/2, 12, (cz+Z)/2), (0, 90-math.degrees(a), 0)); c = ['#e8453c', '#ffb02e', '#2fa8a0', '#8a5ae0'][k % 4]; ball(.5, mat(c, .4, .5), (X, 11.8, Z-.4), (1, .8, .7)); ball(.1, mat('#fff3a0', .5, emit=4), (X, 11.7, Z))
+    [cyl(.13, 6.2, mat('#4a8fe0', .5), (cx+s*1.3, 11.6, 2.5), (0, s*-24, 0)) for s in (-1, 1)]
+    X = 5.6; cyl(3.2, 2.4, mat('#fff3dc', .7), (X, 11, 1.2)); 
+    for k in range(16): a = k*math.pi/8; box(1.26, .1, 2.42, mat('#e8453c' if k % 2 else '#fff3dc', .7), (X+3.22*math.cos(a), 11+3.22*math.sin(a), 1.2), (0, 0, math.degrees(a)+90), .01)
+    for k in range(16): 
+        a0, a1 = k*math.pi/8-.2, k*math.pi/8+.2; bm = bmesh.new(); vs = [bm.verts.new(p) for p in ((3.7*math.cos(a0), 3.7*math.sin(a0), 2.3), (3.7*math.cos(a1), 3.7*math.sin(a1), 2.3), (0, 0, 5.4))]; bm.faces.new(vs); add(bm, mat('#e8453c' if k % 2 else '#fff3dc', .7), (X, 11, 0), smooth=False)
+    cyl(.05, 1, '#ffffff', (X, 11, 5.8)); slab([(0, 0), (1, .25), (0, .5)], .04, mat('#ffd23d', .6), (X, 11, 5.8), (90, 0, 0), .01)
+    for i in range(5): Xb = -9+i*4.5; box(2.6, 1.3, 1, mat(['#4aa8f0', '#ffb02e', '#ff6f9f', '#5cc86a', '#8a5ae0'][i], .6), (Xb, 6, .5)); awning(3, Xb, 5.6, 2.6, ['#4aa8f0', '#e8453c', '#ff6f9f', '#2fa8a0', '#8a5ae0'][i], n=7, d=1); [cyl(.05, 2.6, '#ffffff', (Xb+s*1.25, 5.4, 1.3)) for s in (-1, 1)]
+    for X0, Y0 in ((-7, 4.2), (1.2, 4.6), (8.6, 4.2)):
+        for k in range(6): c = ['#ff5a5a', '#ffd23d', '#4aa8f0', '#5cc86a', '#ff8fc0', '#a87ae8'][k]; x, z = X0+.5*math.cos(k*1.05), 3.3+.45*math.sin(k*1.05); ball(.36, mat(c, .2, .9), (x, Y0, z), (1, 1, 1.15)); tube([(x, Y0, z-.4), (X0, Y0, 1.2)], .01, '#8a7a6a')
+    bulbs(-10, 0, 3, 5.4, .5, 14); bulbs(0, 10, 3, 5.4, .5, 14)
+SKY = {7: '#8fc8ff', 8: '#3a2f6a', 9: '#a8d4ff', 10: '#ffc89a', 1: '#7fd0ff', 2: '#8fdcff', 3: '#ffe6c8', 4: '#ffcf9f', 5: '#8fd8ff', 6: '#8f8fe0'}
 def counter(i, rows=9):
     """worktop seen from the cook's side. World y=0 is screen centre."""
     tops = {1: ('#d99a5a', '#c8854a'), 2: ('#39c0b8', '#2fb0a8'), 3: ('#f3e6d3', '#dcc6ac'), 4: ('#a8683c', '#8f5430'), 5: ('#f2dfe6', '#dcc3cf'), 6: ('#3f3b58', '#5a5478')}
@@ -212,8 +250,8 @@ if __name__ == '__main__':
         p = f'{out}/{n}.png'
         if len(sys.argv) == 2 and os.path.exists(p): continue
         if n.startswith('bg'):
-            i = int(n[2]); reset(int(W*q), int(H*q), 48, False, SKY[i], .75 if i in (1, 2, 5) else .45); bgcam(); S.cycles.max_bounces = 4
-            if i in (1, 2, 5): sun((48, 12, -28), 3.0)
+            i = int(n[2:]); reset(int(W*q), int(H*q), 48, False, SKY[i], .75 if i in (1, 2, 5, 7, 9, 10) else .45); bgcam(); S.cycles.max_bounces = 4
+            if i in (1, 2, 5, 7, 9, 10): sun((48, 12, -28), 3.0)
             else: sun((50, 5, -20), .5)
             globals()[n]()
         elif n.startswith('pcounter'):  # portrait worktop, same pixels-per-unit as landscape

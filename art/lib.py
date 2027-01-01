@@ -201,6 +201,7 @@ def render(path, line=None):
     im = np.asarray(Image.open(path).convert('RGBA')).astype(float); ink = np.array(LINE, float)
     e = (grow(dx, line[1])*line[2])[..., None]; im[..., :3] = im[..., :3]*(1-e)+ink*e
     if tr and line[0]:
-        big = np.asarray(Image.open(path).convert('RGBA').getchannel('A').resize((w*2, h*2), Image.LANCZOS)) > 120
-        o = grow(big, line[0]); A = im[..., 3]/255; T = np.maximum(o, A); rgb = (im[..., :3]*A[..., None]+ink*(T-A)[..., None])/np.maximum(T, 1e-4)[..., None]; im[..., :3] = rgb; im[..., 3] = T*255
+        big = np.asarray(Image.open(path).convert('RGBA').getchannel('A').resize((w*2, h*2), Image.LANCZOS)) > 36
+        o = grow(big, line[0]); A = im[..., 3]/255; core = np.asarray(Image.fromarray((big*255).astype('uint8')).filter(ImageFilter.MinFilter(5)).resize((w, h), Image.LANCZOS)) > 250; o = np.where(core, 0, o)  # leave clear glass clear
+        T = np.maximum(o, A); rgb = (im[..., :3]*A[..., None]+ink*(T-A)[..., None])/np.maximum(T, 1e-4)[..., None]; im[..., :3] = rgb; im[..., 3] = T*255
     Image.fromarray(im.clip(0, 255).astype('uint8')).convert('RGBA' if tr else 'RGB').save(path)

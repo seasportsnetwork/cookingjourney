@@ -28,23 +28,24 @@ def person(skin, hair, hcol, fit, c1, c2, mood, extra=(), iris='#5a3a1e', face='
     for s in (-1, 1): ball(.2, sk, (s*.97*fx, .06, -.14), (.5, .8, 1.15))
     ball(.1, sk, (0, -.95, -.2), (1.15 if face == 'square' else .95, .8, .8))
     o = ball(.12, mat('#d9705a', .8, alpha=.35), (0, -.93, -.27), (1, .5, .45))
-    ang, hap, meh = mood == 'angry', mood == 'happy', mood == 'meh'; ez = .0 if not kid else -.06; er = 1.0 if not kid else 1.1
+    ang, hap, meh, wow = mood == 'angry', mood == 'happy', mood == 'meh', mood == 'wow'; ez = .0 if not kid else -.06; er = 1.0 if not kid else 1.1
     for s in (-1, 1):
         x = s*.37; rot = (0, 0, s*15)
         if hap: tag(tube([(x-.2, -.84-.03*(s > 0), ez-.04), (x-.08, -.93, ez+.13), (x+.08, -.93, ez+.13), (x+.2, -.84-.03*(s < 0), ez-.04)], .048, ink), 'e')
         else:
-            sq = .8 if ang else .9 if meh else 1
+            sq = .8 if ang else .9 if meh else 1.14 if wow else 1
             ball(.235*er, W, (x, -.735, ez+.02), (.92, .5, 1.22*sq), rot); ball(.165*er, mat(iris, .3, .6), (x-s*.03, -.845, ez), (.95, .3, 1.12*sq), rot); ball(.1*er, mat('#150b0a', .2, .8), (x-s*.035, -.885, ez), (.9, .3, 1.1*sq), rot)
             g = ball(.052, mat('#ffffff', .1, emit=1), (x-s*.03-.06, -.918, ez+.1), (1, .4, 1.1)); g['noline'] = 1; g = ball(.026, mat('#ffffff', .1, emit=1), (x-s*.03+.06, -.918, ez-.09), (1, .4, 1)); g['noline'] = 1
             tube([(x-s*.23, -.83, ez+.1*sq), (x-s*.1, -.9, ez+.28*sq), (x+s*.1, -.86, ez+.28*sq), (x+s*.26, -.68, ez+.1*sq)], .042 if 'lash' not in extra else .055, ink)
             if 'lash' in extra: [tube([(x+s*.2, -.76, ez+(.15+.06*k)*sq), (x+s*(.31+.02*k), -.72, ez+(.2+.09*k)*sq)], .022, ink) for k in range(2)]
-        bz = ez+(.5 if not ang else .36); th = .065 if 'brow' in extra else .05 if 'lash' not in extra else .036; iy, oy = (-.12, .1) if ang else (.08, -.08) if meh else (.02, -.02)
+        bz = ez+(.64 if wow else .5 if not ang else .36); th = .065 if 'brow' in extra else .05 if 'lash' not in extra else .036; iy, oy = (-.12, .1) if ang else (.08, -.08) if meh else (.02, -.02)
         tube([(x-s*.2, -.88, bz+iy), (x, -.9, bz+.06), (x+s*.23, -.74, bz+oy)], th, H if hair not in ('bald', 'none') else mat(hcol, .5))
         ck = ball(.19, mat('#ff7f6a' if not ang else '#f0452f', .8, alpha=.3), (s*.58, -.72, -.27), (1, .3, .68), (0, 0, s*36))
     if 'freck' in extra: [ball(.022, mat('#c9743f', .7), (s*(.42+.11*k), -.86+.05*k, -.2-.06*(k % 2)), (1, .4, 1)) for s in (-1, 1) for k in range(3)]
     mz = -.52 if not kid else -.48; M = mat('#7a2422', .6)
     if hap:
         ball(.27, M, (0, -.79, mz+.02), (1.05, .34, .8)); t = ball(.22, W, (0, -.845, mz+.12), (1.05, .22, .34)); ball(.14, mat('#f2717a', .5), (0, -.84, mz-.1), (1.15, .25, .5))
+    elif wow: ball(.16, M, (0, -.82, mz-.04), (.9, .36, 1.25)); ball(.09, mat('#f2717a', .5), (0, -.855, mz-.13), (1, .25, .6))
     elif ang: tube([(-.17, -.84, mz-.06), (-.06, -.91, mz+.04), (.06, -.91, mz+.04), (.17, -.84, mz-.06)], .038, M)
     elif meh: tube([(-.13, -.87, mz), (.0, -.9, mz+.015), (.14, -.86, mz-.02)], .034, M)
     else:
@@ -131,10 +132,12 @@ C = {
  'c24': (SK[0], 'buns', '#ff8fc0', 'hoodie', '#9ad8f0', '#ffffff', (L,), '#8a5ad0', 'round', '#f0708a'),
  'c25': (SK[2], 'none', '#3a2418', 'tee', '#4a8fe0', '#ff6a4a', ('cap',), '#4a2c18', 'wide'),
  'c26': (SK[1], 'pony', '#8a5a34', 'stripe', '#ffc0d0', '#ffffff', (L, 'band'), '#3f8fb0', 'long', '#e0606a'),
+ 'inspector': (SK[2], 'topbun', '#3a2a30', 'suit', '#5a7a6a', '#ffffff', (L, 'glasses', 'brow'), '#3f6a5a', 'long', '#c8505a'),
+ 'courier': (SK[4], 'none', '#241814', 'jacket', '#ff8a2e', '#3f7fd0', ('cap', 'goatee'), '#4a2c18', 'round'),
  'vip': (SK[0], 'sidepart', '#f0c04a', 'suit', '#7a35c8', '#ffe9b0', ('crown',), '#3f8fd0', 'long'),
  'critic': (SK[3], 'pomp', '#55505a', 'suit', '#2b2c38', '#ffffff', ('stache', 'glasses', 'brow'), '#3a2214', 'long'),
  'chef': (SK[2], 'short', '#2a1a14', 'tee', '#ffffff', '#ffffff', ('chef',), '#5a3218', 'round')}
-MOODS = ('happy', 'ok', 'meh', 'angry')
+MOODS = ('happy', 'ok', 'meh', 'angry', 'wow')
 if __name__ == '__main__':
     out = sys.argv[1]; pick = sys.argv[2].split(',') if len(sys.argv) > 2 and sys.argv[2] else []; moods = sys.argv[3].split(',') if len(sys.argv) > 3 else MOODS
     for n, (sk, hr, hc, ft, a, b, ex, ir, fc, *lp) in C.items():
