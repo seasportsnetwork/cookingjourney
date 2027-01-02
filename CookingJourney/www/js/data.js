@@ -41,7 +41,9 @@ const UPS = [
   {id:'glass',n:()=>'Drink station',d:'More glasses, faster pours',ic:v=>v.drink,max:()=>2,c:[70,220]},
   {id:'side',n:v=>ING[v.side.id].n+' station',d:'Make two sides at once',ic:v=>v.side.id,max:()=>1,c:[140]},
   {id:'quality',n:()=>'Premium ingredients',d:'Every dish sells for 12% more',ic:v=>v.tops[0],max:()=>3,c:[220,520,1100]},
-  {id:'bar',n:()=>'Hire a server',d:'Hands out drinks for you',ic:()=>'c14_ok',max:()=>1,c:[650],late:1},
+  {id:'bar',n:()=>'Hire a drinks server',d:'Hands out drinks for you',ic:()=>'c14_ok',max:()=>1,c:[650],late:1},
+  {id:'serve',n:()=>'Hire a waiter',d:'Serves finished food. Also grabs coins from level 2',ic:()=>'waiter1_a',max:()=>3,c:[600,1300,2600],late:1},
+  {id:'prep',n:()=>'Hire a prep cook',d:'Puts ingredients together. Also plates cooked food from level 2',ic:()=>'chef2_a',max:()=>3,c:[750,1500,2800],late:1},
   {id:'hand',n:()=>'Hire a line cook',d:'Flips food on the heat for you',ic:()=>'c16_ok',max:()=>1,c:[950],late:1}
 ];
 const BOOST = [

@@ -1,7 +1,7 @@
 'use strict';
 /* save data, native bridge, image loading, sound */
 const native = m => { try{ window.webkit.messageHandlers.cj.postMessage(m) }catch(e){} };
-const haptic = k => { if(S.haptics) native({t:'haptic',k}) };
+const haptic = k => { if(S.haptics&&!(G&&G.auto)) native({t:'haptic',k}) };
 const FRESH = () => ({v:1,coins:0,gems:5,stars:{},ups:{},open:[1,0,0,0,0,0],boost:{cookie:2,bolt:2,x2:1},music:true,sfx:true,haptics:true,seen:{},day:0,dayN:0,last:Date.now(),served:0,bonus:{},found:{},decor:{},friends:{},rep:{},st:{},aw:{},mis:null,gusPal:0});
 let S = FRESH();
 function load(){ let raw=window.__SAVE||null; try{ raw=raw||localStorage.getItem('cj') }catch(e){} if(raw) try{ S=Object.assign(FRESH(),typeof raw==='string'?JSON.parse(raw):raw) }catch(e){}

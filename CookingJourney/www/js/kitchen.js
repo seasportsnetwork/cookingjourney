@@ -33,6 +33,8 @@ function rr(x,y,w,h,r){ g.beginPath(); g.roundRect(x,y,w,h,r) }
 function txt(t,x,y,s,c='#fff',st='#5a2412',al='center',f=FONT){ g.font=`800 ${s}px ${f}`; g.textAlign=al; g.textBaseline='middle'; if(st){ g.lineJoin='round'; g.lineWidth=s*.24; g.strokeStyle=st; g.strokeText(t,x,y) } g.fillStyle=c; g.fillText(t,x,y) }
 function shadow(x,y,w,h,a=.25){ g.fillStyle=`rgba(40,15,0,${a})`; g.beginPath(); g.ellipse(x,y,w,h,0,0,7); g.fill() }
 
+// hired hands who walk around the counter: seconds between jobs at each level, and where they wait (portrait, landscape)
+const HELP={serve:{im:'waiter1',cd:[4.2,2.4,1.1],home:[[74,1512],[1450,470]]},prep:{im:'chef2',cd:[3.6,2,.9],home:[[646,1512],[1450,610]]}};
 class Kitchen{
   constructor(vi,li,done){
     Object.assign(this,makeLevel(vi,li)); this.done=done; this.t=0; this.earned=0; this.slots=[null,null,null,null]; this.queue=this.guests.slice(); this.piles=[]; this.fx=[]; this.pops=[]; this.fly=[];
@@ -86,7 +88,7 @@ class Kitchen{
     return [best,bs] }
   claims(){ const res=[], left=this.openItems.filter(o=>o.it.k==='dish').sort((a,b)=>a.c.p/a.c.P-b.c.p/b.c.P).map(o=>o.it.parts); const order=this.plates.map((p,i)=>i).sort((a,b)=>this.plates[b].parts.length-this.plates[a].parts.length);
     order.forEach(i=>{ const p=this.plates[i].parts; if(!p.length) return; const j=left.findIndex(d=>this.sub(p,d)); if(j>=0) res[i]=left.splice(j,1)[0] }); this.unclaimed=left; return res }
-  press(x,y){ if(this.over||this.paused) return; const h=this.hits().filter(h=>Math.abs(x-h.x)<=h.w/2&&Math.abs(y-h.y)<=h.h/2).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]; if(h) this.act(h.key) }
+  press(x,y){ if(this.over||this.paused) return; this.tapT=this.t; const h=this.hits().filter(h=>Math.abs(x-h.x)<=h.w/2&&Math.abs(y-h.y)<=h.h/2).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]; if(h) this.act(h.key) }
   hits(){ const h=[]; const a=(key,x,y,w,hh)=>h.push({key,x,y,w,h:hh});
     this.piles.forEach(p=>a('pile'+p.s,CX[p.s],SURF-5,170,90)); this.plates.forEach(p=>a(p.key,p.x,p.y,196,130)); this.cook.forEach(c=>a(c.key,c.x,c.y,156,128)); this.locked.forEach(c=>a(c.key,c.x,c.y,156,128)); this.lp.forEach(c=>a(c.key,c.x,c.y,180,120)); if(this.hasD&&this.glass.length<3){ const q=this.gl(this.glass.length); a('lg',q,LY.drink[2],P?52:64,90) } if(this.ev&&this.ev.st==='on'&&this.ev.k==='gus') a('gus',this.ev.x,this.ev.y-20,190,170); if(this.dark) a('bulb',W/2,P?820:360,220,190); this.bins.forEach(b=>a(b.key,b.x,b.y,P?168:116,P?126:118));
     const [dx,my,gy]=LY.drink, [bx,bs,by]=LY.bo; if(this.hasD) a('drink',dx,(my+gy)/2-12,P?164:200,240); BOOST.forEach((b,i)=>a('bo'+i,bx+i*bs,by,bs,P?66:100)); const R=LY.rush; a('rush',R[0]+R[2]/2,R[1]+25,R[2],P?62:70); a('pause',LY.pause[0]+28,LY.pause[1]+26,90,P?62:70); return h }
@@ -107,7 +109,8 @@ class Kitchen{
       if(c.t>=c.T+c.B){ c.id=null; Snd.play('trash'); this.puff(c.x,c.y); this.pop('trash'); return }
       if(c.side){ if(this.serve(o=>o.k==='side',c.x,c.y,c.id,(c.t-c.T)/c.B<.42?2:1)) c.id=null; else this.shake(key); return }
       const [p,s]=this.target(c.id); if(!p){ this.shake(key); return } const q=this.grade(c); p.q=Math.min(p.q===undefined?2:p.q,q); if(!p.parts.length) p.t0=this.t; p.parts.push(c.id); p.a=this.t; c.id=null; this.pop(p.key); Snd.play(q===2?'perfect':'put'); haptic(q===2?'medium':'light'); if(q===2){ this.say('Perfect!',c.x,c.y-50,'#b8ff8a',30); this.burst(c.x,c.y-20,'star',4) } else if(!q) this.say('A bit dark...',c.x,c.y-50,'#ffb08a',24); return }
-    const b=this.bins.find(b=>b.key===key); if(!b) return; this.pop(key); if(b.out){ b.out--; Snd.play('fix'); haptic('medium'); if(!b.out) this.solve('supply'); return }
+    const b=this.bins.find(b=>b.key===key); if(!b) return; if(!this.auto&&this.did&&this.did.id===b.id&&this.t-this.did.t<.5){ this.did=null; return } this.pop(key); // your helper just beat you to it
+    if(b.out){ b.out--; Snd.play('fix'); haptic('medium'); if(!b.out) this.solve('supply'); return }
     if(b.k==='raw'){ const c=this.cook.find(c=>!c.id&&!c.fire&&c.items.includes(b.id)); if(!c){ this.shake(key); return } c.id=b.id; c.t=0; c.flip=0; this.pop(c.key); Snd.play('sizzle'); haptic('light'); return }
     const [p,s]=this.target(b.id); if(!p||(b.k==='top'&&s<10)){ this.shake(key); if(b.k==='base'&&!p) this.say('Plates are full',b.x,b.y-80,'#fff',24); return } if(!p.parts.length){ p.t0=this.t; p.q=undefined } p.parts.push(b.id); p.a=this.t; this.pop(p.key); Snd.play('put'); haptic('light') }
   wants(parts){ return this.openItems.some(o=>o.it.k==='dish'&&this.same(o.it.parts,parts)) }
@@ -157,7 +160,19 @@ class Kitchen{
     let pour=!this.jam&&!this.dark&&this.glass.find(x=>x.t<x.T); if(pour){ const was=pour.t; pour.t+=dt*(this.rushT?3:1); if(pour.t>=pour.T) Snd.play('pour') }
     this.fx=this.fx.filter(f=>{ f.t+=dt; if(f.X===undefined&&f.t>0){ f.x+=f.vx*dt; f.y+=f.vy*dt; if(f.grav) f.vy+=f.grav*dt } return f.t<f.T }); this.fly=this.fly.filter(f=>(f.t+=dt/.32)<1); this.pops=this.pops.filter(p=>(p.a+=dt)<1.1); this.shown=lerp(this.shown,this.earned,Math.min(1,dt*7));
     if(!this.over&&!this.queue.length&&!act){ this.piles.slice().forEach(p=>this.collect(p.s)); this.over=this.t } if(this.over&&this.t-this.over>1.1&&!this.ended){ this.ended=1; Snd.fast=false; this.done(this.result()) } }
-  life(dt){ if((this.nextW-=dt)<0){ this.nextW=2.5+Math.random()*4; const k=this.guests[Math.floor(Math.random()*this.guests.length)].kind; if(!this.slots.some(c=>c&&c.kind===k)&&this.walk.length<2&&k[0]==='c'&&k!=='critic'){ const d=Math.random()<.5?1:-1; this.walk.push({k,d,x:d>0?-90:W+90,v:70+Math.random()*50}) } } this.walk=this.walk.filter(w=>{ w.x+=w.d*w.v*dt; return w.x>-100&&w.x<W+100 }); if(this.out&&(this.out.t+=dt)>1.3) this.out=null;
+  // ---- waiter and prep cook
+  job(id,l){ const v=this.v; if(this.dark) return null;
+    if(id==='serve'){ const p=this.plates.find(p=>p.parts.length&&this.t-p.a>.3&&this.wants(p.parts)); if(p) return p; const c=this.cook.find(c=>c.side&&c.id&&!c.fire&&c.t>=c.T&&c.t<c.T+c.B&&this.openItems.some(o=>o.it.k==='side')); if(c) return c; const q=l>1&&this.piles[0]; return q?{key:'pile'+q.s,x:CX[q.s],y:SURF+30}:null }
+    const cl=this.claims(), un=this.unclaimed.length, free=this.plates.some(p=>!p.parts.length), cooked=v.cook.flatMap(c=>c.items);
+    if(l>1){ const c=this.cook.find(c=>c.id&&!c.side&&!c.fire&&c.t>=c.T&&c.t<c.T+c.B&&this.target(c.id)[1]>=10); if(c) return c }
+    for(let i=0;i<this.plates.length;i++) if(cl[i]) for(const q of cl[i]) if(!this.plates[i].parts.includes(q)&&!cooked.includes(q)){ const b=this.bins.find(b=>b.id===q); if(b&&!b.out&&this.target(q)[1]>=10) return b }
+    if(un&&free&&!cooked.includes(v.base)) return this.bins.find(b=>b.id===v.base);
+    if(un&&!free){ const p=this.plates.find((p,i)=>!cl[i]&&this.t-p.a>3.5); if(p) return {key:'x'+p.key,x:p.x,y:p.y,p} } return null }
+  helpers(dt){ this.help=this.help||{}; for(const id in HELP){ const l=up(this.vi,id), d=HELP[id]; if(!l) continue; const hm=d.home[P?0:1], w=this.help[id]||(this.help[id]={x:hm[0],y:hm[1],cd:1,an:0}), k=this.rushT?1.7:1; let to=hm;
+      if(w.job){ const j=w.job; to=[j.x,j.y-34]; w.w+=dt*k; if(w.w>.34){ const n=this.job(id,l); w.job=null; w.cd=d.cd[l-1]; if(n&&n.key===j.key){ w.x=to[0]; w.y=to[1]; this.auto=1; if(j.p){ j.p.parts=[]; j.p.q=undefined; this.puff(j.x,j.y); Snd.play('trash') } else { const b=this.bins.includes(j)&&this.target(j.id)[0]; this.act(j.key); if(b){ this.did={id:j.id,t:this.t}; this.fx.push({n:j.id,x:j.x,y:j.y-20,X:b.x,Y:b.y-10,t:0,T:.22,w:84}) } } this.auto=0 } } }
+      else if((w.cd-=dt*k)<=0&&!(id==='prep'&&this.t-(this.tapT||-9)<.35)){ const j=this.job(id,l); if(j){ w.job=j; w.w=0 } }
+      const q=Math.min(1,dt*(w.job?13:3.5)*k), ox=w.x; w.x=lerp(w.x,to[0],q); w.y=lerp(w.y,to[1],q); w.mv=Math.hypot(to[0]-w.x,to[1]-w.y)>6; if(Math.abs(w.x-ox)>.4) w.d=Math.sign(w.x-ox); w.an+=dt*16 } }
+  life(dt){ this.helpers(dt); if((this.nextW-=dt)<0){ this.nextW=2.5+Math.random()*4; const k=this.guests[Math.floor(Math.random()*this.guests.length)].kind; if(!this.slots.some(c=>c&&c.kind===k)&&this.walk.length<2&&k[0]==='c'&&k!=='critic'){ const d=Math.random()<.5?1:-1; this.walk.push({k,d,x:d>0?-90:W+90,v:70+Math.random()*50}) } } this.walk=this.walk.filter(w=>{ w.x+=w.d*w.v*dt; return w.x>-100&&w.x<W+100 }); if(this.out&&(this.out.t+=dt)>1.3) this.out=null;
     if(this.A.bg===10&&Math.random()<dt*.7){ const c=['#ffd23d','#ff6f9f','#6fe0ff','#a8ff8a'][Math.floor(Math.random()*4)]; this.boom.push({x:W*(.12+Math.random()*.76),y:(P?300:70)+Math.random()*(P?180:90),c,t:0}) } this.boom=this.boom.filter(b=>(b.t+=dt)<1.3) }
   result(){ const L=this.L; let st=this.goal.filter(x=>this.earned>=x).length, ok=true; if(L.rule==='burn') ok=this.burns<=L.lim; if(L.rule==='lost') ok=this.lost<=L.lim; if(L.rule==='combo') ok=this.best>=L.lim; if(L.rule==='critic') ok=!!this.critic; if(L.rule==='perfect') ok=this.perf>=L.lim; if(L.rule==='trouble') ok=this.fixed>=L.lim; if(L.rule==='frenzy') ok=this.frz>=L.lim; return {stars:ok?st:0,ok,earned:this.earned,happy:this.happy,lost:this.lost,best:this.best,goal:this.goal,perf:this.perf,fixed:this.fixed,porder:this.porder,story:this.story,banked:this.banked} }
   // the next sensible move: drives the tutorial hand (and the balance bot)
@@ -197,6 +212,7 @@ class Kitchen{
     this.bins.forEach(b=>{ const s=this.k(b.key), x=b.x+this.sh(b.key), n=b.k==='raw'?b.id+'_raw':b.id; shadow(b.x,b.y+38,58,14,.3); g.save(); if(P){ g.translate(x,b.y); g.scale(1.2,1.2); g.translate(-x,-b.y) } spr('tray',x,b.y,134); 
       const big=/lettuce$|cheese|bun|tortilla|tomato|patty|steak|pancake|rice|pasta|salmon|tuna|nori|avocado|tempura|garlic|churros|miso|bacon|onion/.test(n)&&n!=='shredlettuce'; g.save(); g.beginPath(); g.rect(x-70,b.y-95,140,134); g.clip();
       if(big&&!b.out) for(let i=0;i<3;i++) fit(n,x+[-7,6,0][i],b.y+4-i*9,98*s,70*s); else [[-24,-6],[24,-8],[0,-14],[-20,10],[22,10],[0,6]].forEach(([dx,dy])=>b.out||fit(n,x+dx,b.y+dy-4,62*s,50*s)); g.restore(); if(b.out) fit('crate',x,b.y-16+Math.sin(t*8)*4,76,66); g.restore() });
+    for(const id in this.help||{}){ const w=this.help[id]; shadow(w.x,w.y+40,26,8,.28); spr(HELP[id].im+'_'+(w.mv&&Math.sin(w.an)>0?'b':'a'),w.x,w.y-(w.mv?Math.abs(Math.sin(w.an))*7:Math.abs(Math.sin(t*2.2))*2),78,{sx:w.d>0?-1:1}) }
     BOOST.forEach((b,i)=>{ const x=LY.bo[0]+i*LY.bo[1]+this.sh('bo'+i), y=LY.bo[2], n=S.boost[b.id]||0; g.fillStyle='rgba(40,20,60,.55)'; g.beginPath(); g.arc(x,y,32,0,7); g.fill(); g.strokeStyle=n?'#ffe14a':'#ffffff55'; g.lineWidth=3; g.stroke(); fit(b.id,x,y,44*this.k('bo'+i),44*this.k('bo'+i),n?1:.35); if(n){ g.fillStyle='#ff4a5a'; g.beginPath(); g.arc(x+23,y-23,13,0,7); g.fill(); txt(n,x+23,y-22,18,'#fff',null) } });
     { const e=this.ev; if(e&&e.k==='gus'&&e.st==='on'){ const a=clamp(e.t/.5), x=lerp(W+80,e.x,a), y=lerp(P?560:120,e.y,a); if(a<1) fit('gus_fly',x,y,170,(110+20*Math.sin(t*26))); else fit(this.gus?'gus_hat':'gus',x,y-26+(Math.sin(t*14)>.6?8:0),110,122) } else if(e&&e.k==='gus'){ const q=(t*.9)%2-1; fit('gus_fly',W/2+q*W*.6,(P?600:150)+Math.sin(t*5)*18,130,80+16*Math.sin(t*26)) }
       const o=this.out; if(o){ const x=o.x+o.t*520, y=o.y-o.t*640; if(o.im) spr(o.im,x,y+50,90); if(o.fd) fit(o.fd,x,y+50,70,60); fit('gus_fly',x,y,170,110+20*Math.sin(t*26)) } }
